@@ -11,10 +11,9 @@ RUN git clone --depth 1 --branch 4.11.4 https://github.com/emweb/wt.git /tmp/wt 
  && cmake --install /tmp/wt/build \
  && ldconfig && rm -rf /tmp/wt
 WORKDIR /app
-COPY CMakeLists.txt .
-COPY src ./src
+COPY CMakeLists.txt main.cpp models.h ./
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j2 \
  && mkdir docroot && cp -r /usr/local/share/Wt/resources docroot/
 RUN useradd -r nova
 USER nova
-CMD ["sh", "-c", "exec ./build/nova --docroot '/app/docroot;/resources' --http-address 0.0.0.0 --http-port ${PORT:-10000}"]
+CMD ["sh", "-c", "exec ./build/nova --docroot '/app/docroot;/resources' --http-address 0.0.0.0 --http-port ${PORT:-80}"]

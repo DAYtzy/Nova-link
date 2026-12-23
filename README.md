@@ -14,9 +14,8 @@ Dibuat dengan C++17, Wt, PostgreSQL, CMake, dan Docker.
     nova-link/
     ├── CMakeLists.txt   resep build
     ├── Dockerfile       lingkungan build dan jalan
-    └── src/
-        ├── models.h     bentuk data dan sesi
-        └── main.cpp     tampilan, logika, server
+    ├── models.h         bentuk data dan sesi
+    └── main.cpp         tampilan, logika, server
 
 ## Jalankan di komputer
 Butuh Docker. Build pertama lama karena Wt di-compile dari sumber.

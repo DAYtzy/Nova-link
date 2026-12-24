@@ -14,6 +14,8 @@ WORKDIR /app
 COPY CMakeLists.txt main.cpp models.h ./
 RUN cmake -S . -B build -DCMAKE_BUILD_TYPE=Release && cmake --build build -j2 \
  && mkdir docroot && cp -r /usr/local/share/Wt/resources docroot/
+# Viewport untuk HP (addMetaHeader diabaikan Wt saat JavaScript aktif)
+RUN printf '%s' '<server><application-settings location="*"><head-matter><meta name="viewport" content="width=device-width, initial-scale=1"/></head-matter></application-settings></server>' > wt_config.xml
 RUN useradd -r nova
 USER nova
-CMD ["sh", "-c", "exec ./build/nova --docroot '/app/docroot;/resources' --http-address 0.0.0.0 --http-port ${PORT:-80}"]
+CMD ["sh", "-c", "exec ./build/nova -c /app/wt_config.xml --docroot '/app/docroot;/resources' --http-address 0.0.0.0 --http-port ${PORT:-80}"]

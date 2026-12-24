@@ -12,12 +12,15 @@ class Profile;
 class Link {
 public:
   std::string title, url;
-  int position = 0;
+  int position = 0, clicks = 0;
+  bool hidden = false;
   dbo::ptr<Profile> owner;
   template <class A> void persist(A& a) {
     dbo::field(a, title, "title");
     dbo::field(a, url, "url");
     dbo::field(a, position, "position");
+    dbo::field(a, clicks, "clicks");
+    dbo::field(a, hidden, "hidden");
     dbo::belongsTo(a, owner, "owner", dbo::OnDeleteCascade);
   }
 };
@@ -26,6 +29,7 @@ class Profile {
 public:
   std::string name, bio, photo;
   std::string color = "#7c5cff", background = "#000000";
+  int views = 0;
   int shape = 1;  // 0 kotak, 1 membulat, 2 pil
   dbo::collection<dbo::ptr<Link>> links;
   template <class A> void persist(A& a) {
@@ -35,6 +39,7 @@ public:
     dbo::field(a, color, "color");
     dbo::field(a, background, "background");
     dbo::field(a, shape, "shape");
+    dbo::field(a, views, "views");
     dbo::hasMany(a, links, dbo::ManyToOne, "owner");
   }
 };

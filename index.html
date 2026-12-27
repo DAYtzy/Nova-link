@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nova Link</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&display=swap">
+<style>
+:root{--bg:#f3f6fb;--card:#fff;--fg:#0f2a4a;--mut:#5b6b82;--ac:#2563eb;--ln:#dbe3ef}
+[data-theme=dark]{--bg:#07111f;--card:#0e1c30;--fg:#e8eef8;--mut:#98a9c2;--ac:#3b74f0;--ln:#203450}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif}
+main{max-width:560px;margin:auto;padding:16px 16px 48px}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:4px 0 20px}
+h1{font-size:30px;line-height:1.2;letter-spacing:-.02em;margin:0 0 18px}
+input,button{font:inherit;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--fg)}
+input{width:100%;padding:14px;margin-bottom:12px;background:var(--bg)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--ac);outline-offset:1px}
+button{cursor:pointer;padding:9px 14px;font-weight:600}
+.primary{width:100%;padding:14px;background:var(--ac);border-color:var(--ac);color:#fff}
+#auth,#make{background:var(--card);border:1px solid var(--ln);border-radius:20px;padding:24px}
+#auth{margin-top:6vh;text-align:center}
+#auth p button{border:0;background:none;color:var(--ac)}
+#total{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#total span{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:14px;color:var(--mut)}
+#total b{display:block;font-size:28px;color:var(--fg)}
+ul{padding:0;margin:0}
+li{list-style:none;background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-bottom:12px;overflow-wrap:anywhere}
+li div{font-weight:700;color:var(--ac)}
+li small{color:var(--mut)}
+li button{margin:12px 8px 0 0;font-size:13px}
+#qr{background:#fff;padding:14px;border-radius:16px;width:max-content;margin:16px auto}
+#qr:empty{display:none}
+#msg{text-align:center;color:var(--mut)}
+[hidden]{display:none!important}
+.pw{position:relative}
+.pw input{padding-right:54px}
+#eye{position:absolute;right:6px;top:0;bottom:12px;border:0;background:none;color:var(--mut);padding:0 10px}
+#eye svg{vertical-align:middle}
+#eye .slash{display:none}
+#eye[aria-pressed=true] .slash{display:inline}
+details{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin-top:12px}
+summary{cursor:pointer;font-weight:700}
+.box{background:var(--card);border:1px solid var(--ln);border-radius:16px;padding:16px;margin:12px 0}
+#chart{display:flex;gap:8px;align-items:flex-end;height:130px;margin-top:8px}
+#chart span{flex:1;text-align:center;font-size:12px;color:var(--mut)}
+#chart i{display:block;background:var(--ac);border-radius:6px 6px 0 0;min-height:3px}
+select{font:inherit;width:100%;padding:12px;margin-bottom:12px;border-radius:12px;border:1px solid var(--ln);background:var(--card);color:var(--fg)}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <svg width="64" height="40" viewBox="0 0 260 160" aria-label="Nova Link">
+    <rect x="14" y="36" width="142" height="88" rx="44" fill="none" stroke="currentColor" stroke-width="22"/>
+    <rect x="104" y="36" width="142" height="88" rx="44" fill="none" stroke="#2563eb" stroke-width="22"/>
+  </svg>
+  <span><button id="theme">Ganti tema</button> <button id="out" hidden>Keluar</button></span>
+</header>
+<p id="msg" role="status"></p>
+
+<form id="auth" hidden>
+  <h1>Link pendek,<br>langsung bisa dipantau</h1>
+  <input id="email" type="email" placeholder="Email" required>
+  <div class="pw"><input id="pass" type="password" placeholder="Password (min. 6)" minlength="6" required><button type="button" id="eye" aria-label="Tampilkan password" aria-pressed="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.500 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/><path class="slash" d="M4 4l16 16"/></svg></button></div>
+  <button class="primary" value="in">Masuk</button>
+  <p><button value="up">Daftar akun baru</button></p>
+</form>
+
+<section id="dash" hidden>
+  <form id="make">
+    <h1>Buat link pendek</h1>
+    <input id="url" type="url" placeholder="https://link-panjang.com" required>
+    <input id="slug" placeholder="Custom URL (opsional)" pattern="[A-Za-z0-9_\-]{3,30}">
+    <label>Berlaku sampai (opsional)<input id="exp" type="date"></label>
+    <button class="primary">Buat link</button>
+  </form>
+  <div id="qr"></div>
+  <p id="total"></p>
+  <div class="box"><b>Klik 7 hari terakhir</b><div id="chart"></div></div>
+  <input id="find" type="search" placeholder="Cari link">
+  <select id="sort" aria-label="Urutkan"><option value="new">Terbaru</option><option value="top">Klik terbanyak</option></select>
+  <ul id="list"></ul>
+  <details id="profile"><summary>Profil</summary>
+    <form id="prof">
+      <p id="who"></p>
+      <input id="name" placeholder="Nama">
+      <input id="newpass" type="password" placeholder="Password baru (opsional)" minlength="6">
+      <button class="primary">Simpan profil</button>
+    </form>
+  </details>
+  <details id="admin" hidden><summary>Dashboard admin</summary><p id="astat"></p><ul id="alist"></ul></details>
+</section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+// Isi dua baris ini dari Supabase > Project Settings > API
+const SUPABASE_URL = "https://PROJECT-KAMU.supabase.co";
+const SUPABASE_ANON_KEY = "ISI_ANON_KEY";
+
+const db = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+const $ = id => document.getElementById(id);
+const say = t => $("msg").textContent = t;
+
+const setTheme = t => { document.documentElement.dataset.theme = t; try { localStorage.theme = t } catch {} };
+try { setTheme(localStorage.theme || "light") } catch {}
+$("theme").onclick = () => setTheme(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+function button(label, fn) {
+  const b = document.createElement("button");
+  b.textContent = label; b.onclick = fn; return b;
+}
+
+let me;
+$("find").oninput = () => {
+  const q = $("find").value.toLowerCase();
+  for (const li of $("list").children) li.hidden = !li.textContent.toLowerCase().includes(q);
+};
+async function loadAdmin() {
+  const { data: ok } = await db.rpc("is_admin");
+  $("admin").hidden = !ok;
+  if (!ok) return $("alist").replaceChildren();
+  const { data, error } = await db.from("links").select("*").order("created_at", { ascending: false });
+  if (error) return say(error.message);
+  $("astat").textContent = `${data.length} link dari ${new Set(data.map(l => l.user_id)).size} pengguna`;
+  $("alist").replaceChildren(...data.map(l => {
+    const li = document.createElement("li");
+    li.textContent = `/${l.slug} → ${l.url} (${l.clicks} klik) `;
+    li.append(button("Hapus", async () => {
+      const { error } = await db.from("links").delete().eq("id", l.id);
+      error ? say(error.message) : load();
+    }));
+    return li;
+  }));
+}
+$("prof").onsubmit = async e => {
+  e.preventDefault();
+  const change = { data: { name: $("name").value.trim() } };
+  if ($("newpass").value) change.password = $("newpass").value;
+  const { error } = await db.auth.updateUser(change);
+  $("newpass").value = "";
+  say(error ? error.message : "Profil disimpan");
+};
+
+$("sort").onchange = () => load();
+async function loadChart() {
+  const since = new Date(); since.setHours(0, 0, 0, 0); since.setDate(since.getDate() - 6);
+  const { data, error } = await db.from("click_log").select("at").gte("at", since.toISOString());
+  if (error) return say(error.message);
+  const days = [...Array(7)].map((_, i) => { const d = new Date(since); d.setDate(d.getDate() + i); return d; });
+  const count = days.map(d => data.filter(c => new Date(c.at).toDateString() === d.toDateString()).length);
+  const max = Math.max(1, ...count);
+  $("chart").replaceChildren(...days.map((d, i) => {
+    const col = document.createElement("span"), bar = document.createElement("i");
+    bar.style.height = `${count[i] / max * 85}px`;
+    col.append(String(count[i]), bar, d.toLocaleDateString("id-ID", { weekday: "short" }));
+    return col;
+  }));
+}
+async function change(id, values) {
+  const { error } = await db.from("links").update(values).eq("id", id);
+  if (error) return say(error.message);
+  say("Link diperbarui"); load();
+}
+
+async function load() {
+  const { data, error } = await db.from("links").select("*").eq("user_id", me.id).order("created_at", { ascending: false });
+  if (error) return say(error.message);
+  loadAdmin();
+  loadChart();
+  if ($("sort").value === "top") data.sort((a, b) => b.clicks - a.clicks);
+  $("total").innerHTML = `<span><b>${data.length}</b>Total link</span><span><b>${data.reduce((n, l) => n + Number(l.clicks), 0)}</b>Total klik</span>`;
+  $("list").replaceChildren(...data.map(l => {
+    const li = document.createElement("li"), short = `${location.origin}/${l.slug}`;
+    const info = document.createElement("div");
+    info.textContent = `${short} (${l.clicks} klik)` + (l.expires_at ? `, sampai ${new Date(l.expires_at).toLocaleDateString("id-ID")}` : "");
+    const to = document.createElement("small");
+    to.textContent = l.url;
+    li.append(info, to, document.createElement("br"),
+      button("Salin", () => navigator.clipboard.writeText(short).then(() => say("Tersalin"))),
+      button("QR", () => { $("qr").replaceChildren(); new QRCode($("qr"), { text: short, width: 180, height: 180 }) }),
+      button("Hapus", async () => {
+        const { error } = await db.from("links").delete().eq("id", l.id);
+        error ? say(error.message) : load();
+      }));
+    const edit = document.createElement("form"), input = document.createElement("input"), save = document.createElement("button");
+    edit.hidden = true; input.type = "url"; input.required = true; input.value = l.url; save.textContent = "Simpan";
+    edit.append(input, save);
+    edit.onsubmit = e => {
+      e.preventDefault();
+      if (!/^https?:\/\//i.test(input.value)) return say("Link harus diawali http:// atau https://");
+      change(l.id, { url: input.value });
+    };
+    li.append(
+      button("Edit", () => { edit.hidden = !edit.hidden }),
+      button(l.active === false ? "Aktifkan" : "Nonaktifkan", () => change(l.id, { active: l.active === false })),
+      button("Bagikan", () => (navigator.share ? navigator.share({ url: short }) : navigator.clipboard.writeText(short).then(() => say("Tersalin"))).catch(() => {})),
+      edit);
+    return li;
+  }));
+  $("find").oninput();
+}
+
+$("auth").onsubmit = async e => {
+  e.preventDefault();
+  const cred = { email: $("email").value, password: $("pass").value };
+  const up = e.submitter?.value === "up";
+  const { data, error } = up ? await db.auth.signUp(cred) : await db.auth.signInWithPassword(cred);
+  if (error) return say(error.message);
+  say(up && !data.session ? "Cek email untuk konfirmasi akun" : "");
+};
+
+$("make").onsubmit = async e => {
+  e.preventDefault();
+  const url = $("url").value.trim();
+  if (!/^https?:\/\//i.test(url)) return say("Link harus diawali http:// atau https://");
+  const slug = $("slug").value.trim() || crypto.randomUUID().slice(0, 7);
+  const { error } = await db.from("links").insert({ url, slug, expires_at: $("exp").value ? new Date($("exp").value + "T23:59:59").toISOString() : null });
+  if (error) return say(error.code === "23505" ? "Custom URL sudah dipakai" : error.message);
+  e.target.reset(); say("Link dibuat"); load();
+};
+
+$("eye").onclick = () => {
+  const show = $("pass").type === "password";
+  $("pass").type = show ? "text" : "password";
+  $("eye").setAttribute("aria-pressed", show);
+  $("eye").setAttribute("aria-label", show ? "Sembunyikan password" : "Tampilkan password");
+};
+
+$("out").onclick = () => db.auth.signOut();
+
+(async () => {
+  const slug = location.pathname.slice(1);
+  if (slug && slug !== "index.html") {
+    say("Membuka link...");
+    const { data, error } = await db.rpc("open_link", { p_slug: slug });
+    if (!error && /^https?:\/\//i.test(data)) return location.replace(data);
+    return say("Link tidak ditemukan");
+  }
+  db.auth.onAuthStateChange((_e, session) => {
+    $("auth").hidden = !!session;
+    $("dash").hidden = $("out").hidden = !session;
+    if (session) {
+      me = session.user;
+      $("who").textContent = me.email || "";
+      $("name").value = me.user_metadata?.name || "";
+      setTimeout(load);
+    }
+    else { $("list").replaceChildren(); $("qr").replaceChildren(); }
+  });
+})();
+</script>
+</body>
+</html>
